@@ -1,0 +1,17 @@
+key	value
+negative_space_bp	2001
+negative_space_bp_outside_target	400
+covered_bp	1995
+bases_counted	25459
+mismatches	250
+germline_positions	1
+germline_excluded_bases	20
+excludelist_bases	65
+overlap_bases	30
+n_bases	1
+low_quality_bases	1
+insertions	1
+deletions	1
+reads_checked	688
+spot_check_positions	39923
+spot_check_disagreements	0

@@ -1,0 +1,4 @@
+contig	block	start	end	positions	bases	mismatches
+chr1	0	100	1100	1000	12389	126
+chr1	1	1100	1500	300	3712	38
+chr2	0	200	1001	701	9358	86

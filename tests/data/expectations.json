@@ -1,0 +1,245 @@
+{
+ "events": [
+  {
+   "contig": "chr1",
+   "pos": 161,
+   "alt": "A",
+   "name": "caseA",
+   "cycle": 10,
+   "frag_end_dist": 10,
+   "read": "R1",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 5,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 201,
+   "alt": "A",
+   "name": "caseA2",
+   "cycle": 3,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 4,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 441,
+   "alt": "A",
+   "name": "caseB",
+   "cycle": 9,
+   "frag_end_dist": 4,
+   "read": "R2",
+   "strand": "-",
+   "agreement": "one_disagrees",
+   "family": 12,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 703,
+   "alt": "A",
+   "name": "caseC",
+   "cycle": 7,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 25,
+   "repeat_class": "tandem_repeat"
+  },
+  {
+   "contig": "chr1",
+   "pos": 661,
+   "alt": "A",
+   "name": "caseC2",
+   "cycle": 20,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 60,
+   "repeat_class": "homopolymer"
+  },
+  {
+   "contig": "chr1",
+   "pos": 874,
+   "alt": "A",
+   "name": "caseE",
+   "cycle": 25,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 9,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 956,
+   "alt": "A",
+   "name": "caseF_supp",
+   "cycle": 5,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 6,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 1071,
+   "alt": "A",
+   "name": "caseG",
+   "cycle": 19,
+   "frag_end_dist": 19,
+   "read": "R2",
+   "strand": "-",
+   "agreement": "both_agree",
+   "family": 7,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr2",
+   "pos": 601,
+   "alt": "A",
+   "name": "caseI_alt_0",
+   "cycle": 10,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 11,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr2",
+   "pos": 601,
+   "alt": "A",
+   "name": "caseI_alt_1",
+   "cycle": 9,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 11,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 1131,
+   "alt": "C",
+   "name": "caseK",
+   "cycle": 30,
+   "frag_end_dist": "NA",
+   "read": "R1",
+   "strand": "+",
+   "agreement": "both_agree",
+   "family": 21,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr1",
+   "pos": 1161,
+   "alt": "A",
+   "name": "caseR",
+   "cycle": 10,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "one_disagrees",
+   "family": 3,
+   "repeat_class": "none",
+   "bd": 0,
+   "bc": "N"
+  },
+  {
+   "contig": "chr1",
+   "pos": 1216,
+   "alt": "A",
+   "name": "caseT",
+   "cycle": 15,
+   "frag_end_dist": "NA",
+   "read": "SE",
+   "strand": "+",
+   "agreement": "both_disagree",
+   "family": 51,
+   "repeat_class": "none"
+  },
+  {
+   "contig": "chr2",
+   "pos": 701,
+   "alt": "C",
+   "name": "caseU",
+   "cycle": 39,
+   "frag_end_dist": "NA",
+   "read": "R2",
+   "strand": "-",
+   "agreement": "both_agree",
+   "family": 4,
+   "repeat_class": "none"
+  }
+ ],
+ "absent": [
+  {
+   "contig": "chr1",
+   "pos": 906,
+   "name": "caseF_dup"
+  },
+  {
+   "contig": "chr1",
+   "pos": 916,
+   "name": "caseF_sec"
+  },
+  {
+   "contig": "chr1",
+   "pos": 926,
+   "name": "caseF_qcfail"
+  },
+  {
+   "contig": "chr1",
+   "pos": 936,
+   "name": "caseF_unmapped"
+  },
+  {
+   "contig": "chr1",
+   "pos": 946,
+   "name": "caseF_mapq"
+  },
+  {
+   "contig": "chr1",
+   "pos": 1036,
+   "name": "caseG"
+  },
+  {
+   "contig": "chr1",
+   "pos": 503,
+   "name": "caseJ"
+  }
+ ],
+ "germline_site": {
+  "contig": "chr2",
+  "pos": 501,
+  "alt": "A"
+ },
+ "recurrent_site": {
+  "contig": "chr2",
+  "pos": 601,
+  "alt": "A",
+  "germline": 0
+ },
+ "qc": {
+  "negative_space_bp": 2001,
+  "negative_space_bp_outside_target": 400,
+  "overlap_bases": 30,
+  "insertions": 1,
+  "deletions": 1,
+  "n_bases": 1,
+  "low_quality_bases": 1
+ }
+}
