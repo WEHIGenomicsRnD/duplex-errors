@@ -233,8 +233,30 @@
   "alt": "A",
   "germline": 0
  },
+ "excluded_positions": [
+  [
+   "chr1",
+   501
+  ],
+  [
+   "chr1",
+   502
+  ],
+  [
+   "chr1",
+   503
+  ],
+  [
+   "chr1",
+   504
+  ],
+  [
+   "chr1",
+   505
+  ]
+ ],
  "qc": {
-  "negative_space_bp": 2001,
+  "negative_space_bp": 2003,
   "negative_space_bp_outside_target": 400,
   "overlap_bases": 30,
   "insertions": 1,

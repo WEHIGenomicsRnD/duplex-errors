@@ -78,6 +78,9 @@ struct Args {
     /// Maximum negative-space bases per shard
     #[arg(long, default_value_t = 1_000_000)]
     max_shard_bp: u64,
+    /// Write the per-position depth file only when the negative space has at most this many bp
+    #[arg(long, default_value_t = 20_000_000)]
+    depth_positions_max: u64,
 }
 
 fn main() {
@@ -141,6 +144,20 @@ fn run(a: Args) -> Result<()> {
     let classes = strata
         .as_ref()
         .map_or(vec!["none".to_string()], |s| s.classes.clone());
+    let negative_bp: u64 = neg
+        .per_tid
+        .iter()
+        .flatten()
+        .map(|iv| iv.end - iv.start)
+        .sum();
+    let write_depth = negative_bp <= a.depth_positions_max;
+    if !write_depth {
+        eprintln!(
+            "duplex-errors: the negative space has {negative_bp} bp, more than --depth-positions-max {}: \
+                {}.depth.tsv.gz is not written",
+            a.depth_positions_max, a.out_prefix
+        );
+    }
     let cfg = Config {
         min_mapq: a.min_mapq,
         min_baseq: a.min_baseq,
@@ -148,17 +165,12 @@ fn run(a: Args) -> Result<()> {
         germline_vaf: a.germline_vaf,
         germline_min_alt: a.germline_min_alt,
         spot_check_every: a.spot_check_every,
+        write_depth,
         dims: table_dims(classes.len()),
         classes,
     };
 
     let shards = plan_shards(&neg.per_tid, &names, &lengths, &a);
-    let negative_bp: u64 = neg
-        .per_tid
-        .iter()
-        .flatten()
-        .map(|iv| iv.end - iv.start)
-        .sum();
     let outside_target = target.as_ref().map(|t| {
         (0..n_tids)
             .map(|tid| bed::count_outside(&neg.per_tid[tid], &t.per_tid[tid]))
@@ -212,7 +224,12 @@ fn run(a: Args) -> Result<()> {
     // merge
     let n_cells: usize = cfg.dims.iter().product();
     let mut total = Acc::new(n_cells);
-    for acc in results.into_inner().unwrap() {
+    let results = results.into_inner().unwrap();
+    // the per-position rows can be large: allocate them once rather than growing by doubling
+    total
+        .depth_rows
+        .reserve_exact(results.iter().map(|a| a.depth_rows.len()).sum());
+    for acc in results {
         for (t, v) in total.bases.iter_mut().zip(&acc.bases) {
             *t += v;
         }
@@ -225,6 +242,10 @@ fn run(a: Args) -> Result<()> {
         total.events.extend(acc.events);
         total.sites.extend(acc.sites);
         total.blocks.extend(acc.blocks);
+        for (k, v) in acc.depth_hist {
+            *total.depth_hist.entry(k).or_insert(0) += v;
+        }
+        total.depth_rows.extend(acc.depth_rows);
         total.qc.add(&acc.qc);
     }
     let qc = &total.qc;
@@ -239,7 +260,14 @@ fn run(a: Args) -> Result<()> {
             qc.spot_check_positions
         );
     }
-    write_outputs(&a.out_prefix, &cfg, &mut total, negative_bp, outside_target)
+    write_outputs(
+        &a.out_prefix,
+        &cfg,
+        &names,
+        &mut total,
+        negative_bp,
+        outside_target,
+    )
 }
 
 /// Shards of whole 1 kb blocks on one contig. The tiles of a contig's shards cover the whole contig,
@@ -337,6 +365,7 @@ fn gz_writer(path: &str) -> Result<GzEncoder<BufWriter<File>>> {
 fn write_outputs(
     prefix: &str,
     cfg: &Config,
+    names: &[String],
     t: &mut Acc,
     negative_bp: u64,
     outside_target: Option<u64>,
@@ -402,6 +431,41 @@ fn write_outputs(
         &mut t.blocks,
     )?;
     w.finish()?;
+
+    // contexts are on the reference strand, unfolded, so that both the reference-base and the
+    // pyrimidine-centred classes can be made from them
+    let mut w = gz_writer(&format!("{prefix}.depth_hist.tsv.gz"))?;
+    w.write_all(header.as_bytes())?;
+    writeln!(w, "context\tdepth\tpositions")?;
+    for ((ctx, depth), positions) in &t.depth_hist {
+        writeln!(w, "{}\t{depth}\t{positions}", String::from_utf8_lossy(ctx))?;
+    }
+    w.finish()?;
+    let depth_path = format!("{prefix}.depth.tsv.gz");
+    if cfg.write_depth {
+        t.depth_rows.sort_unstable();
+        let mut w = gz_writer(&depth_path)?;
+        w.write_all(header.as_bytes())?;
+        writeln!(w, "contig\tpos\tref\tcontext\tdepth")?;
+        for &(tid, pos, ctx, depth) in &t.depth_rows {
+            writeln!(
+                w,
+                "{}\t{}\t{}\t{}\t{depth}",
+                names[tid as usize],
+                pos + 1,
+                ctx[1] as char,
+                String::from_utf8_lossy(&ctx)
+            )?;
+        }
+        w.finish()?;
+    } else {
+        // above the cap: don't leave a file from an earlier run beside this run's outputs
+        match std::fs::remove_file(&depth_path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e).with_context(|| format!("cannot remove {depth_path}")),
+        }
+    }
 
     let q: &Qc = &t.qc;
     let mut w = BufWriter::new(File::create(format!("{prefix}.qc.tsv"))?);

@@ -4437,7 +4437,7 @@ G	1	1	11-20	0	4-5	both_agree	tandem_repeat	1	0	0	0	0
 G	1	1	11-20	0	11+	both_agree	none	1	0	0	0	0
 G	1	1	11-20	1	2	both_agree	none	1	0	0	0	0
 G	1	1	11-20	1	4-5	both_agree	none	1	0	0	0	0
-G	1	1	11-20	2	6-10	both_agree	none	1	0	0	0	0
+G	1	1	11-20	2	6-10	both_agree	none	2	0	0	0	0
 G	1	1	11-20	3	11+	both_agree	none	1	0	0	0	0
 G	1	1	11-20	4-5	6-10	both_agree	none	1	0	0	0	0
 G	1	1	11-20	6-10	6-10	both_agree	none	1	0	0	0	0
@@ -4457,6 +4457,7 @@ G	1	50+	4	2	6-10	both_agree	none	1	0	0	0	0
 G	1	50+	4	3	3	both_agree	none	1	0	0	0	0
 G	1	50+	5	0	4-5	both_agree	none	1	0	0	0	0
 G	1	50+	6-7	4-5	6-10	both_agree	none	1	0	0	0	0
+G	1	50+	8-10	1	11+	both_agree	none	1	0	0	0	0
 G	1	50+	11-20	6-10	6-10	both_agree	tandem_repeat	1	0	0	0	0
 G	1	50+	21-50	1	2	both_agree	none	1	0	0	0	0
 G	1	50+	21-50	1	6-10	both_agree	none	1	0	0	0	0
@@ -4956,7 +4957,7 @@ G	5-9	5-9	51+	2	4-5	both_agree	none	2	0	0	0	0
 G	5-9	5-9	51+	2	6-10	both_agree	none	1	0	0	0	0
 G	5-9	5-9	51+	2	6-10	both_agree	tandem_repeat	1	0	0	0	0
 G	5-9	5-9	51+	3	4-5	both_agree	none	1	0	0	0	0
-G	5-9	5-9	51+	3	6-10	both_agree	none	4	0	0	0	0
+G	5-9	5-9	51+	3	6-10	both_agree	none	5	0	0	0	0
 G	5-9	5-9	51+	3	11+	both_agree	none	1	0	0	0	0
 G	5-9	5-9	51+	4-5	4-5	both_agree	none	2	0	0	0	0
 G	5-9	5-9	51+	4-5	4-5	both_agree	homopolymer	1	0	0	0	0
@@ -5098,7 +5099,7 @@ G	10-19	10-19	1-3	2	11+	both_agree	tandem_repeat	1	0	0	0	0
 G	10-19	10-19	1-3	3	3	both_agree	none	1	0	0	0	0
 G	10-19	10-19	1-3	3	4-5	both_agree	none	4	0	0	0	0
 G	10-19	10-19	1-3	3	4-5	both_agree	tandem_repeat	1	0	0	0	1
-G	10-19	10-19	1-3	3	6-10	both_agree	none	6	0	0	0	0
+G	10-19	10-19	1-3	3	6-10	both_agree	none	7	0	0	0	0
 G	10-19	10-19	1-3	3	6-10	both_agree	homopolymer	1	0	0	0	0
 G	10-19	10-19	1-3	3	6-10	both_agree	tandem_repeat	1	0	0	0	0
 G	10-19	10-19	1-3	3	11+	both_agree	none	3	0	0	0	0
@@ -5224,7 +5225,7 @@ G	10-19	10-19	8-10	2	6-10	both_agree	none	13	0	0	0	0
 G	10-19	10-19	8-10	2	11+	both_agree	none	2	0	0	0	0
 G	10-19	10-19	8-10	2	11+	both_agree	homopolymer	1	0	0	0	0
 G	10-19	10-19	8-10	3	4-5	both_agree	none	2	0	0	0	0
-G	10-19	10-19	8-10	3	6-10	both_agree	none	10	0	0	0	0
+G	10-19	10-19	8-10	3	6-10	both_agree	none	11	0	0	0	0
 G	10-19	10-19	8-10	3	6-10	both_agree	homopolymer	1	0	0	0	0
 G	10-19	10-19	8-10	3	6-10	both_agree	tandem_repeat	1	0	0	0	0
 G	10-19	10-19	8-10	3	11+	both_agree	none	3	0	0	0	0
@@ -5673,13 +5674,13 @@ G	20-49	20-49	4	2	2	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	4	2	3	both_agree	none	9	0	0	0	0
 G	20-49	20-49	4	2	3	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	4	2	3	both_agree	tandem_repeat	1	0	0	0	0
-G	20-49	20-49	4	2	4-5	both_agree	none	8	0	0	0	0
+G	20-49	20-49	4	2	4-5	both_agree	none	9	0	0	0	0
 G	20-49	20-49	4	2	4-5	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	4	2	4-5	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	4	2	6-10	both_agree	none	33	0	0	0	0
 G	20-49	20-49	4	2	6-10	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	4	2	6-10	both_agree	tandem_repeat	1	0	0	0	0
-G	20-49	20-49	4	2	11+	both_agree	none	7	0	0	0	0
+G	20-49	20-49	4	2	11+	both_agree	none	8	0	0	0	0
 G	20-49	20-49	4	3	3	both_agree	none	2	0	0	0	0
 G	20-49	20-49	4	3	4-5	both_agree	none	12	0	0	0	0
 G	20-49	20-49	4	3	4-5	both_agree	homopolymer	1	0	0	0	0
@@ -5700,7 +5701,7 @@ G	20-49	20-49	4	4-5	11+	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	4	6-10	6-10	both_agree	none	32	1	0	0	0
 G	20-49	20-49	4	6-10	6-10	both_agree	tandem_repeat	2	0	0	0	0
 G	20-49	20-49	4	6-10	11+	both_agree	none	12	0	0	0	0
-G	20-49	20-49	5	0	1	both_agree	none	4	0	0	0	0
+G	20-49	20-49	5	0	1	both_agree	none	5	0	0	0	0
 G	20-49	20-49	5	0	2	both_agree	none	6	0	0	0	0
 G	20-49	20-49	5	0	2	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	5	0	3	both_agree	none	6	0	0	0	0
@@ -5721,7 +5722,7 @@ G	20-49	20-49	5	1	3	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	5	1	3	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	5	1	4-5	both_agree	none	18	0	0	0	0
 G	20-49	20-49	5	1	4-5	both_agree	tandem_repeat	2	0	0	0	0
-G	20-49	20-49	5	1	6-10	both_agree	none	28	0	0	0	0
+G	20-49	20-49	5	1	6-10	both_agree	none	29	0	0	0	0
 G	20-49	20-49	5	1	6-10	both_agree	homopolymer	1	0	0	0	0
 G	20-49	20-49	5	1	6-10	both_agree	tandem_repeat	4	0	0	0	0
 G	20-49	20-49	5	1	11+	both_agree	none	4	0	0	0	0
@@ -5786,7 +5787,7 @@ G	20-49	20-49	6-7	2	3	both_agree	none	8	0	0	0	0
 G	20-49	20-49	6-7	2	3	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	6-7	2	4-5	both_agree	none	15	0	0	0	0
 G	20-49	20-49	6-7	2	4-5	both_agree	homopolymer	1	0	0	0	0
-G	20-49	20-49	6-7	2	6-10	both_agree	none	26	0	0	0	0
+G	20-49	20-49	6-7	2	6-10	both_agree	none	27	0	0	0	0
 G	20-49	20-49	6-7	2	6-10	both_agree	homopolymer	3	0	0	0	0
 G	20-49	20-49	6-7	2	6-10	both_agree	tandem_repeat	6	0	0	0	0
 G	20-49	20-49	6-7	2	11+	both_agree	none	8	0	0	0	0
@@ -5799,7 +5800,7 @@ G	20-49	20-49	6-7	3	11+	both_agree	none	8	0	0	0	0
 G	20-49	20-49	6-7	3	11+	both_agree	tandem_repeat	1	0	0	0	0
 G	20-49	20-49	6-7	4-5	4-5	both_agree	none	8	0	0	0	0
 G	20-49	20-49	6-7	4-5	4-5	both_agree	homopolymer	2	0	0	0	0
-G	20-49	20-49	6-7	4-5	6-10	both_agree	none	43	0	0	0	0
+G	20-49	20-49	6-7	4-5	6-10	both_agree	none	44	0	0	0	0
 G	20-49	20-49	6-7	4-5	6-10	both_agree	homopolymer	3	0	0	0	0
 G	20-49	20-49	6-7	4-5	6-10	both_agree	tandem_repeat	2	0	0	0	0
 G	20-49	20-49	6-7	4-5	11+	both_agree	none	19	0	0	0	0
@@ -6239,7 +6240,7 @@ G	50+	50+	1-3	3	11+	both_agree	none	2	0	0	0	0
 G	50+	50+	1-3	4-5	4-5	both_agree	none	2	0	0	0	0
 G	50+	50+	1-3	4-5	4-5	both_agree	tandem_repeat	1	0	0	0	0
 G	50+	50+	1-3	4-5	6-10	both_agree	none	12	0	0	0	0
-G	50+	50+	1-3	4-5	11+	both_agree	none	3	0	0	0	0
+G	50+	50+	1-3	4-5	11+	both_agree	none	4	0	0	0	0
 G	50+	50+	1-3	6-10	6-10	both_agree	none	8	0	0	0	0
 G	50+	50+	1-3	6-10	6-10	both_agree	homopolymer	1	0	0	0	0
 G	50+	50+	1-3	6-10	11+	both_agree	none	5	0	0	0	0

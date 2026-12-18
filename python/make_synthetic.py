@@ -39,7 +39,15 @@ def write_bed(name, rows):
             fh.write("\t".join(map(str, r)) + "\n")
 
 
-NEG = [("chr1", 100, 1300), ("chr1", 1400, 1500), ("chr2", 200, 900), ("chr2", 1000, 1001)]
+# chr2:1001 (next to the N) and chr2:1499 (the contig's last base) have an N in their trinucleotide context
+NEG = [
+    ("chr1", 100, 1300),
+    ("chr1", 1400, 1500),
+    ("chr2", 200, 900),
+    ("chr2", 1000, 1001),
+    ("chr2", 1001, 1002),
+    ("chr2", 1499, 1500),
+]
 write_bed("negative.bed", NEG)
 write_bed("excludelist.bed", [("chr1", 500, 505)])
 # chr1:650-700 is in both classes: the first match (homopolymer) wins
@@ -446,8 +454,9 @@ expect = {
     "absent": expect_absent,
     "germline_site": {"contig": "chr2", "pos": 501, "alt": alt_h},
     "recurrent_site": {"contig": "chr2", "pos": 601, "alt": alt_i, "germline": 0},
+    "excluded_positions": [["chr1", p + 1] for p in range(500, 505)],
     "qc": {
-        "negative_space_bp": 2001,
+        "negative_space_bp": 2003,
         "negative_space_bp_outside_target": 400,
         "overlap_bases": 30,
         "insertions": 1,

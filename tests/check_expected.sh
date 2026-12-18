@@ -11,7 +11,7 @@ duplex-errors \
     --strata-bed "$data/strata.bed" --excludelist-bed "$data/excludelist.bed" --target-bed "$data/target.bed" \
     --min-mapq 20 --expect-min-baseq 50 --spot-check-every 1 --threads 2 --out-prefix "$out/syn"
 status=0
-for f in counts events sites blocks; do
+for f in counts events sites blocks depth_hist depth; do
     diff <(zcat "$out/syn.$f.tsv.gz" | grep -v '^#') "$data/expected/$f.tsv" > /dev/null || { echo "differs: $f"; status=1; }
 done
 diff <(grep -v '^#' "$out/syn.qc.tsv") "$data/expected/qc.tsv" > /dev/null || { echo "differs: qc"; status=1; }
