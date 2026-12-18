@@ -1,8 +1,9 @@
 //! One shard of the negative space: a run of whole 1 kb blocks on one contig. The shard reads the
 //! BAM once over its tile, counts every base it owns into the thread's count table, then removes the
-//! bases of the germline positions it found by re-reading only the reads over those positions.
+//! bases of the germline positions it found by re-reading only the reads over those positions. Its
+//! per-position depth gives the depth histogram and, when asked for, the per-position depth rows.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use anyhow::{bail, Result};
 use rust_htslib::bam::record::Aux;
@@ -26,6 +27,8 @@ pub struct Config {
     pub germline_vaf: f64,
     pub germline_min_alt: u32,
     pub spot_check_every: u64,
+    /// Keep one depth row per counted position (the per-position depth file)
+    pub write_depth: bool,
     pub classes: Vec<String>,
     pub dims: [usize; 8],
 }
@@ -89,6 +92,9 @@ impl Qc {
     }
 }
 
+/// A counted position of the per-position depth file: tid, position, trinucleotide context, depth.
+pub type DepthRow = (u32, u64, [u8; 3], u32);
+
 /// What one worker thread accumulates over its shards. Rows carry their sort keys so the merged
 /// output does not depend on which thread ran which shard.
 pub struct Acc {
@@ -97,6 +103,10 @@ pub struct Acc {
     pub events: Vec<(u32, u64, String)>,
     pub sites: Vec<(u32, u64, String)>,
     pub blocks: Vec<(u32, u64, String)>,
+    /// Positions per (reference-strand context, depth), depth 0 included
+    pub depth_hist: BTreeMap<([u8; 3], u32), u64>,
+    /// Depth of every counted position with depth 1 or more (only with Config::write_depth)
+    pub depth_rows: Vec<DepthRow>,
     pub qc: Qc,
 }
 
@@ -108,6 +118,8 @@ impl Acc {
             events: Vec::new(),
             sites: Vec::new(),
             blocks: Vec::new(),
+            depth_hist: BTreeMap::new(),
+            depth_rows: Vec::new(),
             qc: Qc::default(),
         }
     }
@@ -121,6 +133,25 @@ struct LoadedIv {
     local0: u64,
     ref_start: u64,
     seq: Vec<u8>,
+}
+
+impl LoadedIv {
+    /// The reference-strand trinucleotide centred on p, with N beyond the ends of the contig.
+    fn context(&self, p: u64, contig_len: u64) -> [u8; 3] {
+        [
+            if p == 0 {
+                b'N'
+            } else {
+                self.seq[(p - 1 - self.ref_start) as usize]
+            },
+            self.seq[(p - self.ref_start) as usize],
+            if p + 1 >= contig_len {
+                b'N'
+            } else {
+                self.seq[(p + 1 - self.ref_start) as usize]
+            },
+        ]
+    }
 }
 
 /// Per-read values that every base of the read needs.
@@ -290,6 +321,26 @@ impl<'a> Worker<'a> {
         for (local, pos, line) in st.events.drain(..) {
             if !germline[local as usize] {
                 self.acc.events.push((shard.tid, pos, line));
+            }
+        }
+
+        // depth of every position the count table covers (A/C/G/T reference, not excluded, not
+        // germline): the depth histogram, and the per-position rows when asked for
+        for iv in &st.ivs {
+            for p in iv.start..iv.end {
+                let local = (iv.local0 + p - iv.start) as usize;
+                if st.excluded[local]
+                    || germline[local]
+                    || base_index(iv.seq[(p - iv.ref_start) as usize]).is_none()
+                {
+                    continue;
+                }
+                let depth: u32 = st.depth[local].iter().sum();
+                let ctx = iv.context(p, shard.contig_len);
+                *self.acc.depth_hist.entry((ctx, depth)).or_insert(0) += 1;
+                if self.cfg.write_depth && depth > 0 {
+                    self.acc.depth_rows.push((shard.tid, p, ctx, depth));
+                }
             }
         }
         for (k, (bases, mm)) in st.block_bases.iter().zip(&st.block_mismatches).enumerate() {
@@ -642,19 +693,7 @@ impl<'a> Worker<'a> {
                 if mismatch {
                     self.acc.mismatches.entry(cell).or_insert([0; 4])[bi] += 1;
                     st.block_mismatches[block] += 1;
-                    let ctx = [
-                        if p == 0 {
-                            b'N'
-                        } else {
-                            iv.seq[(p - 1 - iv.ref_start) as usize]
-                        },
-                        refb,
-                        if p + 1 >= st.shard.contig_len {
-                            b'N'
-                        } else {
-                            iv.seq[(p + 1 - iv.ref_start) as usize]
-                        },
-                    ];
+                    let ctx = iv.context(p, st.shard.contig_len);
                     let line = format!(
                         "{}\t{}\t{}\t{}\t{}\t{:016x}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                         st.shard.contig,

@@ -1,6 +1,6 @@
 [package]
 name = "duplex-errors"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Per-base duplex error rate of fgbio duplex consensus reads over a negative-space BED"
 license = "MIT"

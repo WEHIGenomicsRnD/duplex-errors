@@ -2,8 +2,8 @@
 """
 Reference implementation (test oracle) of the duplex-errors scanner.
 
-It defines the metric: the Rust scanner must write the same count, event, site, block and QC files
-(compared without the '#' header lines). It is slow (one Python loop per base) and keeps every base
+It defines the metric: the Rust scanner must write the same count, event, site, block, depth
+histogram, per-position depth and QC files (compared without the '#' header lines). It is slow (one Python loop per base) and keeps every base
 in memory, so use it only on small test data. The definition is in ../README.md.
 """
 
@@ -81,6 +81,11 @@ def read_bed(path, contigs, name_column=False, check_merged=False):
     return out
 
 
+def context(s, pos):
+    """Reference-strand trinucleotide centred on pos, with N beyond the ends of the contig."""
+    return (s[pos - 1] if pos > 0 else "N") + s[pos] + (s[pos + 1] if pos + 1 < len(s) else "N")
+
+
 def ref_len(cigar):
     return sum(n for op, n in cigar if op in REF_CONSUMING)
 
@@ -113,6 +118,7 @@ def main():
     p.add_argument("--expect-min-baseq", type=int, default=0)
     p.add_argument("--spot-check-every", type=int, default=1000)
     p.add_argument("--spot-check-max-disagree", type=float, default=0.01)
+    p.add_argument("--depth-positions-max", type=int, default=20_000_000)
     p.add_argument(
         "--dump-depth",
         help="also write contig, pos, bases and mismatches of every covered position "
@@ -364,12 +370,7 @@ def main():
             row[1 + BASES.index(b["base"])] += 1
             blk[1] += 1
             qc["mismatches"] += 1
-            s = refseq[b["contig"]]
-            ctx = (
-                (s[b["pos"] - 1] if b["pos"] > 0 else "N")
-                + b["ref"]
-                + (s[b["pos"] + 1] if b["pos"] + 1 < len(s) else "N")
-            )
+            ctx = context(refseq[b["contig"]], b["pos"])
             line = "\t".join(
                 map(
                     str,
@@ -489,6 +490,26 @@ def main():
             bases, mm = blocks.get((contig, bi), [0, 0])
             block_rows.append(f"{contig}\t{bi}\t{chunk[0]}\t{chunk[-1] + 1}\t{len(chunk)}\t{bases}\t{mm}")
     write("blocks", ["contig", "block", "start", "end", "positions", "bases", "mismatches"], block_rows)
+
+    # depth of every position the count table covers (A/C/G/T reference, not excluded, not germline):
+    # positions per (context, depth), depth 0 included, and one row per position with depth 1 or more
+    hist = defaultdict(int)
+    depth_rows = []
+    for contig in sorted(neg, key=contig_order.get):
+        s = refseq[contig]
+        for start, end, _ in neg[contig]:
+            for pos in range(start, end):
+                key = (contig, pos)
+                if s[pos] not in BASES or key in excluded or key in germline:
+                    continue
+                depth = sum(counts[key]) if key in counts else 0
+                ctx = context(s, pos)
+                hist[(ctx, depth)] += 1
+                if depth > 0:
+                    depth_rows.append(f"{contig}\t{pos + 1}\t{s[pos]}\t{ctx}\t{depth}")
+    write("depth_hist", ["context", "depth", "positions"], [f"{c}\t{d}\t{n}" for (c, d), n in sorted(hist.items())])
+    if len(neg_index) <= a.depth_positions_max:
+        write("depth", ["contig", "pos", "ref", "context", "depth"], depth_rows)
 
     qc_keys = [
         "negative_space_bp",

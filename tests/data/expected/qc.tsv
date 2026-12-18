@@ -1,8 +1,8 @@
 key	value
-negative_space_bp	2001
+negative_space_bp	2003
 negative_space_bp_outside_target	400
-covered_bp	1995
-bases_counted	25459
+covered_bp	1996
+bases_counted	25471
 mismatches	250
 germline_positions	1
 germline_excluded_bases	20

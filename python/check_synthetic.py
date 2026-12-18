@@ -32,6 +32,8 @@ def main():
     sites = read_tsv(f"{prefix}.sites.tsv.gz")
     counts = read_tsv(f"{prefix}.counts.tsv.gz")
     blocks = read_tsv(f"{prefix}.blocks.tsv.gz")
+    hist = read_tsv(f"{prefix}.depth_hist.tsv.gz")
+    depth = read_tsv(f"{prefix}.depth.tsv.gz")
     qc = {r["key"]: r["value"] for r in read_tsv(f"{prefix}.qc.tsv")}
     errors = []
 
@@ -82,6 +84,22 @@ def main():
     check(sum(int(b["bases"]) for b in blocks) == n_bases, "block bases != count table bases")
     check(sum(int(b["mismatches"]) for b in blocks) == n_mm, "block mismatches != count table mismatches")
     check(sum(int(b["positions"]) for b in blocks) == int(qc["negative_space_bp"]), "block positions != negative bp")
+
+    # the depth histogram and the per-position depth cover the same bases as the count table
+    check(sum(int(h["depth"]) * int(h["positions"]) for h in hist) == n_bases, "depth histogram bases != bases")
+    check(sum(int(d["depth"]) for d in depth) == n_bases, "per-position depth bases != bases")
+    check(
+        sum(int(h["positions"]) for h in hist if h["depth"] != "0") == len(depth),
+        "covered positions of the depth histogram != per-position depth rows",
+    )
+    check(all(d["context"][1] == d["ref"] for d in depth), "per-position depth: context not centred on ref")
+    depth_pos = {(d["contig"], int(d["pos"])) for d in depth}
+    g, ex = expect["germline_site"], expect["excluded_positions"]
+    check((g["contig"], g["pos"]) not in depth_pos, "per-position depth has the germline site")
+    check(not any((c, p) in depth_pos for c, p in ex), "per-position depth has excluded positions")
+    check(("chr2", 1001) not in depth_pos, "per-position depth has the N reference position")
+    check(any(h["context"].endswith("N") for h in hist), "no context with an N at the contig end")
+    check(any(h["context"].startswith("N") for h in hist), "no context with an N next to the N reference base")
 
     if errors:
         print("\n".join(errors))

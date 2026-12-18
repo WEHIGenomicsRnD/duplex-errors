@@ -75,13 +75,25 @@ indel rate is given.
 Gzipped TSV files, each with `#` header lines (tool version and bins) before the
 column names:
 
-| File                     | Rows                                                                                                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<prefix>.counts.tsv.gz` | one per non-empty count-table cell: the dimensions, `bases`, and the mismatches by alt base                                                                                                              |
-| `<prefix>.events.tsv.gz` | one per mismatching base: position, ref, alt, trinucleotide context, a hash of the read name, the unbinned breakdown values, `ac`/`bc`, MAPQ                                                             |
-| `<prefix>.sites.tsv.gz`  | one per position with any alt base: depth, base counts, top alt fraction, germline flag                                                                                                                  |
-| `<prefix>.blocks.tsv.gz` | one per block of 1,000 consecutive negative-space positions of a contig: bases, mismatches (for the block bootstrap)                                                                                     |
-| `<prefix>.qc.tsv`        | key/value: negative-space bp (and bp outside `--target-bed`), covered bp, bases, mismatches, germline positions and bases, excluded, overlap, N and low-quality bases, indels, reads checked, spot check |
+| File                         | Rows                                                                                                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<prefix>.counts.tsv.gz`     | one per non-empty count-table cell: the dimensions, `bases`, and the mismatches by alt base                                                                                                              |
+| `<prefix>.events.tsv.gz`     | one per mismatching base: position, ref, alt, trinucleotide context, a hash of the read name, the unbinned breakdown values, `ac`/`bc`, MAPQ                                                             |
+| `<prefix>.sites.tsv.gz`      | one per position with any alt base: depth, base counts, top alt fraction, germline flag                                                                                                                  |
+| `<prefix>.blocks.tsv.gz`     | one per block of 1,000 consecutive negative-space positions of a contig: bases, mismatches (for the block bootstrap)                                                                                     |
+| `<prefix>.depth_hist.tsv.gz` | one per trinucleotide context and depth: the number of positions with that context and duplex depth, depth 0 included                                                                                    |
+| `<prefix>.depth.tsv.gz`      | one per position with depth 1 or more: position, ref, trinucleotide context, duplex depth; only when the negative space has at most `--depth-positions-max` bp (20,000,000)                              |
+| `<prefix>.qc.tsv`            | key/value: negative-space bp (and bp outside `--target-bed`), covered bp, bases, mismatches, germline positions and bases, excluded, overlap, N and low-quality bases, indels, reads checked, spot check |
+
+The depth histogram and the per-position depth cover exactly the positions of
+the count table: in the negative space, with an A, C, G or T reference base, not
+excluded and not germline. The depth of a position is its counted bases, so the
+histogram's depth × positions sums to `bases_counted`. Trinucleotide contexts
+(here and in the events) are on the reference strand, unfolded, with N beyond
+the ends of a contig; fold them to the pyrimidine-centred classes downstream.
+These two files give the expected number of errors per position under
+independence, and the per-position depth across samples, for the recurrence
+analysis of the duplex-seq pipeline.
 
 ## Sharding
 
@@ -105,10 +117,10 @@ cargo test --release
 rust-htslib builds htslib and its bindings, which needs a C compiler, libclang
 and the zlib, bzip2 and lzma headers.
 
-The container image (`Dockerfile`) has the scanner and Python with numpy and
-scipy for the pipeline's summary script. CI (`.github/workflows/ci.yml`) runs
-`cargo fmt`, `clippy` and the tests, builds the image and runs
-`tests/check_expected.sh` in it; publishing a GitHub release builds the image
+The container image (`Dockerfile`) has the scanner and Python with numpy, scipy
+and pandas for the pipeline's summary and recurrence scripts. CI
+(`.github/workflows/ci.yml`) runs `cargo fmt`, `clippy` and the tests, builds
+the image and runs `tests/check_expected.sh` in it; publishing a GitHub release builds the image
 and pushes it to `ghcr.io/wehigenomicsrnd/duplex-errors:<tag>`
 (`.github/workflows/build-docker.yml`).
 
@@ -123,7 +135,7 @@ python/duplex_errors_oracle.py --bam tests/data/synthetic.bam --reference tests/
     --excludelist-bed tests/data/excludelist.bed --target-bed tests/data/target.bed \
     --min-mapq 20 --expect-min-baseq 50 --spot-check-every 1 --out-prefix /tmp/syn
 python/check_synthetic.py tests/data/expectations.json /tmp/syn    # the planted answers
-for f in counts events sites blocks; do zcat /tmp/syn.$f.tsv.gz | grep -v '^#' > tests/data/expected/$f.tsv; done
+for f in counts events sites blocks depth_hist depth; do zcat /tmp/syn.$f.tsv.gz | grep -v '^#' > tests/data/expected/$f.tsv; done
 grep -v '^#' /tmp/syn.qc.tsv > tests/data/expected/qc.tsv
 ```
 

@@ -51,13 +51,12 @@ fn body(path: &Path) -> String {
         .collect()
 }
 
-#[test]
-fn matches_oracle_for_any_sharding() {
-    for (threads, shards) in [("1", "1"), ("1", "2"), ("4", "3"), ("8", "64")] {
-        let prefix = out_dir(&format!("t{threads}_s{shards}")).join("syn");
-        let out = run(
-            "synthetic.bam",
-            &prefix,
+/// The scanner on the synthetic BAM with the options the oracle's expected output was made with.
+fn run_synthetic(prefix: &Path, threads: &str, shards: &str, extra: &[&str]) {
+    let out = run(
+        "synthetic.bam",
+        prefix,
+        &[
             &[
                 "--strata-bed",
                 &format!("{DATA}/strata.bed"),
@@ -74,25 +73,65 @@ fn matches_oracle_for_any_sharding() {
                 "--shards",
                 shards,
             ],
-        );
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+            extra,
+        ]
+        .concat(),
+    );
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+fn assert_matches_oracle(prefix: &Path, file: &str, expected: &str, what: &str) {
+    let got = body(&PathBuf::from(format!("{}.{file}", prefix.display())));
+    let want = body(&Path::new(DATA).join("expected").join(expected));
+    assert!(got == want, "{file} differs from the oracle ({what})");
+}
+
+#[test]
+fn matches_oracle_for_any_sharding() {
+    for (threads, shards) in [("1", "1"), ("1", "2"), ("4", "3"), ("8", "64")] {
+        let prefix = out_dir(&format!("t{threads}_s{shards}")).join("syn");
+        run_synthetic(&prefix, threads, shards, &[]);
         for (file, expected) in [
             ("counts.tsv.gz", "counts.tsv"),
             ("events.tsv.gz", "events.tsv"),
             ("sites.tsv.gz", "sites.tsv"),
             ("blocks.tsv.gz", "blocks.tsv"),
+            ("depth_hist.tsv.gz", "depth_hist.tsv"),
+            ("depth.tsv.gz", "depth.tsv"),
             ("qc.tsv", "qc.tsv"),
         ] {
-            let got = body(&PathBuf::from(format!("{}.{file}", prefix.display())));
-            let want = body(&Path::new(DATA).join("expected").join(expected));
-            assert!(
-                got == want,
-                "{file} differs from the oracle (threads {threads}, shards {shards})"
+            assert_matches_oracle(
+                &prefix,
+                file,
+                expected,
+                &format!("threads {threads}, shards {shards}"),
             );
+        }
+    }
+}
+
+#[test]
+fn depth_file_only_up_to_the_cap() {
+    // the negative space has 2,003 bp: at the cap the file is written, below it not, and the
+    // depth histogram is written either way; a file from an earlier run is removed
+    for (cap, written) in [("2003", true), ("2002", false)] {
+        let prefix = out_dir(&format!("cap{cap}")).join("syn");
+        let depth = PathBuf::from(format!("{}.depth.tsv.gz", prefix.display()));
+        fs::write(&depth, "stale").unwrap();
+        run_synthetic(&prefix, "2", "3", &["--depth-positions-max", cap]);
+        assert_matches_oracle(
+            &prefix,
+            "depth_hist.tsv.gz",
+            "depth_hist.tsv",
+            &format!("cap {cap}"),
+        );
+        assert_eq!(depth.exists(), written, "cap {cap}");
+        if written {
+            assert_matches_oracle(&prefix, "depth.tsv.gz", "depth.tsv", &format!("cap {cap}"));
         }
     }
 }
